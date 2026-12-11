@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Leadspot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #f6f7fb;
+            --surface: #ffffff;
+            --border: #ececf2;
+            --border-strong: #e2e3ea;
+            --text: #171727;
+            --muted: #6b7183;
+            --faint: #9aa0b0;
+            --accent: #7c3aed;
+            --accent-hover: #6d28d9;
+            --accent-weak: #f3eefe;
+            --green: #16a34a;
+            --green-weak: #dcfce7;
+            --amber: #ea580c;
+            --amber-weak: #ffedd5;
+            --danger: #dc2626;
+            --danger-weak: #fee2e2;
+            --shadow-sm: 0 1px 2px rgba(16, 24, 40, .04), 0 1px 3px rgba(16, 24, 40, .05);
+            --shadow-md: 0 4px 16px rgba(16, 24, 40, .06);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.5;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Top bar ── */
+        .topbar {
+            height: 64px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            padding: 0 32px;
+            gap: 14px;
+        }
+        .brand { display: flex; align-items: center; gap: 11px; }
+        .brand .logo {
+            width: 34px; height: 34px; border-radius: 9px;
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            display: grid; place-items: center; color: #fff; font-size: 17px;
+            box-shadow: 0 2px 6px rgba(124, 58, 237, .35);
+        }
+        .brand .name { font-weight: 800; font-size: 19px; letter-spacing: -.4px; }
+        .brand .tag {
+            color: var(--muted); font-size: 13px; font-weight: 500;
+            border-left: 1px solid var(--border-strong); padding-left: 14px; margin-left: 2px;
+        }
+
+        .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 24px 80px; }
+
+        /* ── Hero ── */
+        .hero { text-align: center; margin-bottom: 28px; }
+        .hero h1 { font-size: 34px; font-weight: 800; letter-spacing: -1px; }
+        .hero p { color: var(--muted); font-size: 15px; margin-top: 8px; }
+
+        /* ── Search toolbar ── */
+        .toolbar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: var(--shadow-sm);
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        .toolbar-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1.4fr 1fr 1fr auto;
+            gap: 14px;
+            align-items: end;
+        }
+        @media (max-width: 900px) { .toolbar-grid { grid-template-columns: 1fr 1fr; } .toolbar-grid .btn-run { grid-column: 1 / -1; } }
+        @media (max-width: 540px) { .toolbar-grid { grid-template-columns: 1fr; } }
+
+        label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text); margin-bottom: 7px; }
+
+        .input-icon { position: relative; }
+        .input-icon > span.ico {
+            position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+            font-size: 14px; pointer-events: none; opacity: .75;
+        }
+        select, input[type="text"] {
+            width: 100%; height: 44px;
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            color: var(--text); font: inherit;
+            padding: 0 12px 0 34px;
+            outline: none; cursor: pointer;
+            transition: border-color .15s, box-shadow .15s;
+            appearance: none;
+        }
+        select:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-weak); }
+        .input-icon::after {
+            content: "▾"; position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+            color: var(--muted); pointer-events: none; font-size: 11px;
+        }
+        .input-icon.no-caret::after { content: none; }
+
+        .btn {
+            height: 44px; cursor: pointer; border: 1px solid transparent; border-radius: 10px;
+            font: inherit; font-weight: 600; padding: 0 20px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            white-space: nowrap; transition: background .15s, border-color .15s, color .15s;
+        }
+        .btn-run { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(124,58,237,.3); }
+        .btn-run:hover { background: var(--accent-hover); }
+        .btn-run:disabled { opacity: .6; cursor: not-allowed; }
+
+        .adv-link {
+            display: inline-flex; align-items: center; gap: 6px;
+            margin-top: 16px; color: var(--accent); font-weight: 600; font-size: 13px;
+            cursor: pointer; user-select: none;
+        }
+        .adv-panel {
+            display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);
+            gap: 12px; flex-wrap: wrap; align-items: center;
+        }
+        .adv-panel.open { display: flex; }
+        .adv-panel .search-wrap { position: relative; flex: 1; min-width: 220px; }
+        .adv-panel .search-wrap span.ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); opacity: .6; pointer-events: none; }
+        .adv-panel input[type="text"] { padding-left: 34px; cursor: text; }
+        .chip {
+            display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px;
+            border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface);
+            color: var(--muted); font-size: 13px; font-weight: 500; cursor: pointer;
+            transition: background .15s, border-color .15s, color .15s;
+        }
+        .chip input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+        .chip:has(input:checked) { background: var(--accent-weak); border-color: var(--accent); color: var(--accent-hover); }
+
+        /* ── Stat cards ── */
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+        @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+        .stat-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+            box-shadow: var(--shadow-sm); padding: 18px 20px;
+            display: flex; align-items: center; gap: 15px;
+        }
+        .stat-card .sico { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; flex-shrink: 0; }
+        .stat-card .lbl { font-size: 13px; color: var(--muted); font-weight: 500; }
+        .stat-card .num { font-size: 26px; font-weight: 800; letter-spacing: -.5px; line-height: 1.1; }
+        .sico.purple { background: #ede9fe; color: #7c3aed; }
+        .sico.green  { background: #dcfce7; color: #16a34a; }
+        .sico.blue   { background: #dbeafe; color: #2563eb; }
+        .sico.amber  { background: #fef3c7; color: #d97706; }
+
+        /* ── Results card ── */
+        .results-card {
+            display: none;
+            background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+            box-shadow: var(--shadow-sm); overflow: hidden;
+        }
+        .results-head {
+            display: flex; align-items: flex-start; gap: 12px; padding: 22px 24px 18px;
+            flex-wrap: wrap;
+        }
+        .results-head h2 { font-size: 19px; font-weight: 800; letter-spacing: -.4px; }
+        .results-head .sub { color: var(--muted); font-size: 13px; margin-top: 3px; min-height: 18px; }
+        .results-head .spacer { flex: 1; }
+        .results-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-ghost {
+            height: 40px; padding: 0 14px; background: var(--surface);
+            border: 1px solid var(--border-strong); color: var(--text); border-radius: 10px;
+            font: inherit; font-weight: 600; font-size: 13px; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 7px; transition: background .15s;
+        }
+        .btn-ghost:hover { background: #f7f7fb; }
+        .btn-ghost:disabled { opacity: .5; cursor: not-allowed; }
+
+        /* ── Table ── */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        thead tr { background: #fafafd; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+        th {
+            padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 600;
+            letter-spacing: .5px; text-transform: uppercase; color: var(--muted); white-space: nowrap;
+        }
+        tbody tr { border-bottom: 1px solid var(--border); transition: background .12s; }
+        tbody tr:hover { background: #fafaff; }
+        tbody tr:last-child { border-bottom: none; }
+        td { padding: 13px 16px; vertical-align: middle; font-size: 13.5px; }
+        td.center, th.center { text-align: center; }
+
+        input[type="checkbox"].rowcb, input[type="checkbox"]#cb-all {
+            width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer;
+        }
+        .rownum { color: var(--faint); font-size: 12.5px; }
+
+        .biz { display: flex; align-items: center; gap: 12px; }
+        .thumb {
+            width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+            display: grid; place-items: center; font-weight: 700; font-size: 14px;
+        }
+        .biz-name { font-weight: 600; color: var(--text); }
+        .biz-addr { color: var(--muted); font-size: 12px; margin-top: 1px; }
+
+        .pill {
+            display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+            border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap;
+        }
+        .pill-cat { background: #f1f2f6; color: #52586a; }
+        .pill-rating { background: var(--amber-weak); color: var(--amber); }
+        .pill-open { background: var(--green-weak); color: var(--green); }
+        .pill-closed { background: var(--danger-weak); color: var(--danger); }
+        .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+        .contact { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 500; font-size: 13px; text-decoration: none; white-space: nowrap; }
+        .contact:hover { text-decoration: underline; }
+        .na { color: #c3c7cf; }
+
+        /* ── Icons (inline SVG, color via currentColor) ── */
+        svg { display: block; }
+        [data-icon] { display: inline-grid; place-items: center; }
+        .ico svg { width: 16px; height: 16px; }
+        .sico svg { width: 22px; height: 22px; }
+        .contact svg { width: 14px; height: 14px; flex-shrink: 0; }
+        .btn svg, .btn-ghost svg, .adv-link svg, .pager button svg { width: 16px; height: 16px; }
+        .brand .logo svg { width: 20px; height: 20px; }
+        .pill-rating svg { width: 12px; height: 12px; }
+        #empty .big svg { width: 48px; height: 48px; }
+        .spin { animation: spin .8s linear infinite; }
+        .adv-caret-open { transform: rotate(180deg); transition: transform .15s; }
+
+        /* ── Category combobox (searchable, fixed-height scroll list) ── */
+        .combo-panel {
+            display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+            background: var(--surface); border: 1px solid var(--border-strong);
+            border-radius: 10px; box-shadow: var(--shadow-md);
+            max-height: 280px; overflow-y: auto; z-index: 30; padding: 5px;
+        }
+        .combo-panel.open { display: block; }
+        .combo-item { padding: 9px 12px; border-radius: 7px; cursor: pointer; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .combo-item:hover, .combo-item.active { background: var(--accent-weak); color: var(--accent-hover); }
+        .combo-note { padding: 10px 12px; color: var(--muted); font-size: 12.5px; }
+
+        /* ── Pagination ── */
+        .pager-bar {
+            display: flex; align-items: center; gap: 14px; padding: 16px 24px;
+            border-top: 1px solid var(--border); flex-wrap: wrap;
+        }
+        .pager-bar .showing { color: var(--muted); font-size: 13px; }
+        .pager-bar .spacer { flex: 1; }
+        .rpp { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+        .rpp .input-icon select { height: 38px; width: 74px; padding: 0 26px 0 12px; }
+        .pager { display: flex; gap: 6px; align-items: center; }
+        .pager button {
+            min-width: 34px; height: 34px; padding: 0 8px; border: 1px solid var(--border-strong);
+            background: var(--surface); border-radius: 9px; cursor: pointer; font: inherit;
+            font-size: 13px; font-weight: 600; color: var(--text); transition: background .12s;
+        }
+        .pager button:hover:not(:disabled):not(.active) { background: #f5f5fa; }
+        .pager button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .pager button:disabled { opacity: .4; cursor: not-allowed; }
+        .pager .ellipsis { color: var(--faint); padding: 0 2px; }
+
+        /* ── Loading / empty / error ── */
+        #loading { display: none; flex-direction: column; align-items: center; gap: 16px; padding: 64px; }
+        .spinner { width: 34px; height: 34px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #loading p { color: var(--muted); font-size: 13.5px; }
+
+        #empty {
+            display: flex; flex-direction: column; align-items: center; gap: 12px;
+            padding: 72px 24px; color: var(--muted); text-align: center;
+        }
+        #empty .big { font-size: 42px; opacity: .55; }
+        #empty p { font-size: 14px; }
+
+        #error-box {
+            display: none; background: var(--danger-weak); border: 1px solid #fecaca;
+            border-radius: 12px; padding: 14px 18px; color: var(--danger); font-size: 13.5px; margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="topbar">
+        <div class="brand">
+            <span class="logo" data-icon="pin"></span>
+            <span class="name">Leadspot</span>
+            <span class="tag">Google Business Lead Finder</span>
+        </div>
+    </div>
+
+    <div class="wrap">
+
+        <!-- Hero -->
+        <div class="hero">
+            <h1>Find Business Leads</h1>
+            <p>Discover local businesses from Google Business with contact details, ratings and more.</p>
+        </div>
+
+        <!-- Search toolbar -->
+        <div class="toolbar">
+            <div class="toolbar-grid">
+                <div>
+                    <label>Business Category</label>
+                    <div class="input-icon combo"><span class="ico" data-icon="utensils"></span>
+                        <input type="text" id="keyword" value="Restaurants" autocomplete="off"
+                               placeholder="Type to search categories…" oninput="comboFilter()" onfocus="comboFilter()" />
+                        <div class="combo-panel" id="cat-panel"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <label>Location</label>
+                    <div class="input-icon no-caret"><span class="ico" data-icon="pin"></span>
+                        <input type="text" id="location" value="Navsari, Gujarat" placeholder="City, State" />
+                    </div>
+                </div>
+
+                <div>
+                    <label>Radius</label>
+                    <div class="input-icon"><span class="ico" data-icon="target"></span>
+                        <select id="radius" title="Visual only — Google Maps search has no radius parameter">
+                            <option>5 km</option>
+                            <option selected>10 km</option>
+                            <option>25 km</option>
+                            <option>50 km</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label>Min Rating</label>
+                    <div class="input-icon"><span class="ico" data-icon="star"></span>
+                        <select id="minrating" onchange="refresh()">
+                            <option value="0">Any</option>
+                            <option value="3">3.0+</option>
+                            <option value="4" selected>4.0+</option>
+                            <option value="4.5">4.5+</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn btn-run" id="run-btn" onclick="runScrape()">
+                    <span id="run-icon" data-icon="search"></span> Find Leads
+                </button>
+            </div>
+
+            <div class="adv-link" onclick="toggleAdvanced()"><span data-icon="sliders"></span> Advanced Filters <span id="adv-caret" data-icon="chevronDown"></span></div>
+            <div class="adv-panel" id="adv-panel">
+                <div class="search-wrap"><span class="ico" data-icon="search"></span>
+                    <input type="text" id="filter-input" placeholder="Filter results by name, address, phone…" oninput="refresh()" />
+                </div>
+                <label class="chip"><input type="checkbox" id="f-email" onchange="refresh()" /> Has email</label>
+                <label class="chip"><input type="checkbox" id="f-phone" onchange="refresh()" /> Has phone</label>
+            </div>
+        </div>
+
+        <!-- Error -->
+        <div id="error-box"></div>
+
+        <!-- Stat cards -->
+        <div class="stats" id="stats" style="display:none">
+            <div class="stat-card"><div class="sico purple" data-icon="store"></div><div><div class="lbl">Total Leads</div><div class="num" id="stat-total">0</div></div></div>
+            <div class="stat-card"><div class="sico green" data-icon="phone"></div><div><div class="lbl">With Phone</div><div class="num" id="stat-phone">0</div></div></div>
+            <div class="stat-card"><div class="sico blue" data-icon="mail"></div><div><div class="lbl">With Email</div><div class="num" id="stat-email">0</div></div></div>
+            <div class="stat-card"><div class="sico amber" data-icon="starFill"></div><div><div class="lbl">High Rated</div><div class="num" id="stat-rated">0</div></div></div>
+        </div>
+
+        <!-- Results -->
+        <div class="results-card" id="results-card">
+            <div class="results-head">
+                <div>
+                    <h2>Business Results (<span id="results-count">0</span>)</h2>
+                    <div class="sub" id="results-sub"></div>
+                </div>
+                <div class="spacer"></div>
+                <div class="results-actions">
+                    <button class="btn-ghost" id="save-btn" onclick="exportSelected()" disabled><span data-icon="bookmark"></span> <span id="save-label">Save Selected</span></button>
+                    <button class="btn-ghost" id="export-btn" onclick="exportCSV()"><span data-icon="download"></span> Export</button>
+                    <button class="btn-ghost" onclick="toggleAdvanced()"><span data-icon="filter"></span> Filter</button>
+                </div>
+            </div>
+
+            <!-- Loading (shown until first row arrives) -->
+            <div id="loading">
+                <div class="spinner"></div>
+                <p id="status-msg">Opening Google Maps…</p>
+            </div>
+
+            <div class="table-wrap" id="table-wrap" style="display:none">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="center"><input type="checkbox" id="cb-all" onchange="toggleAll(this)"></th>
+                            <th class="center">#</th>
+                            <th>Business Name</th>
+                            <th>Category</th>
+                            <th>Rating</th>
+                            <th>Reviews</th>
+                            <th>Status</th>
+                            <th>Price</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Website</th>
+                            <th>Instagram</th>
+                            <th>Facebook</th>
+                            <th>LinkedIn</th>
+                            <th>Twitter/X</th>
+                            <th>Hours</th>
+                            <th>Google Maps</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+
+            <div class="pager-bar" id="pager-bar" style="display:none">
+                <span class="showing" id="showing"></span>
+                <div class="spacer"></div>
+                <div class="rpp">Rows per page
+                    <div class="input-icon">
+                        <select id="rows-per-page" onchange="changeRows(this)" style="padding-left:12px">
+                            <option>10</option><option>25</option><option>50</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pager" id="pager"></div>
+            </div>
+        </div>
+
+        <!-- Empty state (before first search) -->
+        <div id="empty" style="display:none">
+            <div class="big" data-icon="map"></div>
+            <p>Pick a category and location, then click <b>Find Leads</b>.</p>
+        </div>
+
+    </div>
+
+    <script>
+        // ── State ──────────────────────────────────────────────
+        let allData = [];                 // every scraped business (streamed in)
+        let filteredIdx = [];             // allData indices passing filters (display order)
+        let selected = new Set();         // allData indices the user checked
+        let currentPage = 1;
+        let rowsPerPage = 10;
+        let isLoading = false;
+
+        const $ = id => document.getElementById(id);
+
+        // ── Inline SVG icons (Lucide-style, no dependency) ─────
+        const S = inner => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+        const ICONS = {
+            pin: S('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>'),
+            utensils: S('<path d="M3 2v7c0 1.1.9 2 2 2a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-3 5v6c0 1.1.9 2 2 2h1Zm0 0v7"/>'),
+            pencil: S('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>'),
+            target: S('<circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>'),
+            star: S('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'),
+            starFill: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+            search: S('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>'),
+            sliders: S('<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>'),
+            store: S('<path d="M2 7h20"/><path d="m4 7 1.5-4h13L20 7"/><path d="M5 7v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7"/><path d="M9 21v-6h6v6"/>'),
+            phone: S('<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/>'),
+            mail: S('<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>'),
+            bookmark: S('<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>'),
+            download: S('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>'),
+            filter: S('<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>'),
+            chevronDown: S('<path d="m6 9 6 6 6-6"/>'),
+            chevronLeft: S('<path d="m15 18-6-6 6-6"/>'),
+            chevronRight: S('<path d="m9 18 6-6-6-6"/>'),
+            map: S('<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/>'),
+            spinner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>',
+        };
+        // Fill every static [data-icon] placeholder once on load.
+        document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = ICONS[el.dataset.icon] || ''; });
+
+        // ── Category combobox (searchable list of 4000+ official GBP categories) ──
+        let categories = [];      // loaded from /categories
+        let comboShown = [];      // categories currently rendered in the panel
+        let comboIdx = -1;        // keyboard-highlighted item
+
+        fetch('/categories').then(r => r.json()).then(list => { categories = list; })
+            .catch(() => { /* file missing → field still works as free text */ });
+
+        function comboFilter() {
+            const panel = $('cat-panel');
+            if (!categories.length) { panel.classList.remove('open'); return; }
+            const q = $('keyword').value.trim().toLowerCase();
+
+            let matches;
+            if (!q) matches = categories;
+            else {   // prefix matches first (more relevant), then substring matches
+                const pre = [], sub = [];
+                for (const c of categories) {
+                    const lc = c.toLowerCase();
+                    if (lc.startsWith(q)) pre.push(c);
+                    else if (lc.includes(q)) sub.push(c);
+                }
+                matches = pre.concat(sub);
+            }
+
+            const CAP = 100;                       // render at most 100 (keeps the DOM light)
+            comboShown = matches.slice(0, CAP);
+            comboIdx = -1;
+            let html = comboShown.map((c, i) =>
+                `<div class="combo-item" onmousedown="comboPick(${i})">${escapeHtml(c)}</div>`).join('');
+            if (!comboShown.length) html = `<div class="combo-note">No match — type your own category.</div>`;
+            else if (matches.length > CAP) html += `<div class="combo-note">+${matches.length - CAP} more — keep typing to narrow</div>`;
+            panel.innerHTML = html;
+            panel.classList.add('open');
+        }
+
+        function comboPick(i) {
+            if (comboShown[i] != null) $('keyword').value = comboShown[i];
+            $('cat-panel').classList.remove('open');
+        }
+
+        // Keep input focused when interacting with the panel (so it doesn't close on scrollbar drag).
+        $('cat-panel').addEventListener('mousedown', e => { if (e.target === e.currentTarget) e.preventDefault(); });
+        // Close when clicking outside the field.
+        document.addEventListener('click', e => { if (!e.target.closest('.input-icon.combo')) $('cat-panel').classList.remove('open'); });
+        // Arrow-key / Enter / Escape navigation.
+        $('keyword').addEventListener('keydown', e => {
+            const panel = $('cat-panel');
+            if (!panel.classList.contains('open')) return;
+            const items = [...panel.querySelectorAll('.combo-item')];
+            if (e.key === 'ArrowDown') { e.preventDefault(); comboIdx = Math.min(comboIdx + 1, items.length - 1); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); comboIdx = Math.max(comboIdx - 1, 0); }
+            else if (e.key === 'Enter' && comboIdx >= 0) { e.preventDefault(); comboPick(comboIdx); return; }
+            else if (e.key === 'Escape') { panel.classList.remove('open'); return; }
+            else return;
+            items.forEach((it, i) => it.classList.toggle('active', i === comboIdx));
+            if (items[comboIdx]) items[comboIdx].scrollIntoView({ block: 'nearest' });
+        });
+
+        function toggleAdvanced() {
+            const p = $('adv-panel'); p.classList.toggle('open');
+            $('adv-caret').classList.toggle('adv-caret-open', p.classList.contains('open'));
+        }
+
+        // ── Safety helpers ─────────────────────────────────────
+        function escapeHtml(s) {
+            return String(s).replace(/[&<>"']/g, c =>
+                ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        const isVal = v => v && v !== 'N/A';
+
+        // ── Scrape (streams NDJSON, rows appear live) ──────────
+        async function runScrape() {
+            const keyword = $('keyword').value.trim();
+            const location = $('location').value.trim();
+            if (!keyword || !location) { showError('Please choose a category and enter a location.'); return; }
+
+            $('error-box').style.display = 'none';
+            $('empty').style.display = 'none';
+            $('stats').style.display = 'grid';
+            $('results-card').style.display = 'block';
+            $('results-sub').textContent = `${keyword} in ${location}`;
+            $('run-btn').disabled = true;
+            $('run-icon').innerHTML = ICONS.spinner;
+            allData = []; selected.clear(); currentPage = 1; isLoading = true;
+            refresh();
+            $('status-msg').textContent = 'Opening Google Maps…';
+
+            const finish = () => {
+                isLoading = false;
+                $('run-btn').disabled = false;
+                $('run-icon').innerHTML = ICONS.search;
+                refresh();
+            };
+
+            try {
+                const res = await fetch('/scrape', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ keyword, location })
+                });
+                if (!res.ok || !res.body) throw new Error(`Server error: ${res.status}`);
+
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '', errored = false;
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    buffer += decoder.decode(value, { stream: true });
+                    let nl;
+                    while ((nl = buffer.indexOf('\n')) >= 0) {
+                        const line = buffer.slice(0, nl).trim();
+                        buffer = buffer.slice(nl + 1);
+                        if (!line) continue;
+                        let ev; try { ev = JSON.parse(line); } catch { continue; }
+
+                        if (ev.type === 'status') {
+                            $('status-msg').textContent = ev.message || '';
+                        } else if (ev.type === 'result') {
+                            allData.push(ev.data);
+                            if (ev.total) $('status-msg').textContent = `Extracting details… ${ev.done} of ${ev.total}`;
+                            refresh();
+                        } else if (ev.type === 'error') {
+                            errored = true; showError(ev.message);
+                        }
+                    }
+                }
+                finish();
+                if (!errored && allData.length === 0)
+                    showError('No results found. Try a different category or location.');
+            } catch (e) {
+                finish();
+                showError('Error: ' + e.message + ' — make sure app.py is running.');
+            }
+        }
+
+        // ── Filtering (search text + has-email/phone + min rating) ──
+        function applyFilters() {
+            const q = $('filter-input').value.toLowerCase();
+            const needE = $('f-email').checked, needP = $('f-phone').checked;
+            const minR = parseFloat($('minrating').value) || 0;
+            filteredIdx = [];
+            allData.forEach((b, i) => {
+                const hay = `${b.Name || ''} ${b.Address || ''} ${b.Phone || ''} ${b.Category || ''}`.toLowerCase();
+                if (q && !hay.includes(q)) return;
+                if (needE && !isVal(b.Email)) return;
+                if (needP && !isVal(b.Phone)) return;
+                if (minR && !(parseFloat(b.Rating) >= minR)) return;
+                filteredIdx.push(i);
+            });
+        }
+
+        // ── Master refresh: filters → stats → page → pager ─────
+        function refresh() {
+            applyFilters();
+
+            // Stats (from ALL scraped data, not the filtered view)
+            $('stat-total').textContent = allData.length;
+            $('stat-phone').textContent = allData.filter(b => isVal(b.Phone)).length;
+            $('stat-email').textContent = allData.filter(b => isVal(b.Email)).length;
+            $('stat-rated').textContent = allData.filter(b => parseFloat(b.Rating) >= 4.5).length;
+            $('results-count').textContent = allData.length;
+
+            const totalPages = Math.max(1, Math.ceil(filteredIdx.length / rowsPerPage));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            // Loading vs table vs nothing
+            const hasRows = filteredIdx.length > 0;
+            $('loading').style.display = (isLoading && allData.length === 0) ? 'flex' : 'none';
+            $('table-wrap').style.display = hasRows ? 'block' : 'none';
+            $('pager-bar').style.display = hasRows ? 'flex' : 'none';
+
+            renderPage(totalPages);
+            renderPager(totalPages);
+            updateSelectionUI();
+        }
+
+        function renderPage(totalPages) {
+            const tbody = $('table-body');
+            tbody.innerHTML = '';
+            const start = (currentPage - 1) * rowsPerPage;
+            const pageIdx = filteredIdx.slice(start, start + rowsPerPage);
+
+            pageIdx.forEach((idx, j) => {
+                const b = allData[idx];
+                const num = start + j + 1;
+
+                // avatar
+                const [bg, fg] = avatarColor(b.Name || '');
+                const thumb = `<div class="thumb" style="background:${bg};color:${fg}">${escapeHtml(initials(b.Name))}</div>`;
+
+                const cat = isVal(b.Category) ? `<span class="pill pill-cat">${escapeHtml(b.Category)}</span>` : `<span class="na">—</span>`;
+
+                const r = parseFloat(b.Rating);
+                const rating = !isNaN(r) ? `<span class="pill pill-rating">${ICONS.starFill}${escapeHtml(b.Rating)}</span>` : `<span class="na">—</span>`;
+
+                let status = `<span class="na">—</span>`;
+                if (isVal(b.Status)) {
+                    const open = b.Status.toLowerCase().includes('open');
+                    status = `<span class="pill ${open ? 'pill-open' : 'pill-closed'}"><span class="dot"></span>${escapeHtml(b.Status)}</span>`;
+                }
+
+                const phone = isVal(b.Phone)
+                    ? `<a class="contact" href="tel:${escapeHtml(b.Phone.replace(/[^\d+]/g, ''))}">${ICONS.phone}<span>${escapeHtml(b.Phone)}</span></a>`
+                    : `<span class="na">—</span>`;
+
+                const email = emailCell(b.Email);
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+          <td class="center"><input type="checkbox" class="rowcb" data-idx="${idx}" ${selected.has(idx) ? 'checked' : ''} onchange="toggleRow(${idx}, this)"></td>
+          <td class="center rownum">${num}</td>
+          <td><div class="biz">${thumb}<div><div class="biz-name">${escapeHtml(b.Name || '—')}</div><div class="biz-addr">${isVal(b.Address) ? escapeHtml(b.Address) : ''}</div></div></div></td>
+          <td>${cat}</td>
+          <td>${rating}</td>
+          <td>${txtCell(b.Reviews)}</td>
+          <td>${status}</td>
+          <td>${txtCell(b.Price)}</td>
+          <td>${phone}</td>
+          <td>${email}</td>
+          <td>${websiteCell(b.Website)}</td>
+          <td>${linkCell(b.Instagram, 'View')}</td>
+          <td>${linkCell(b.Facebook, 'View')}</td>
+          <td>${linkCell(b.LinkedIn, 'View')}</td>
+          <td>${linkCell(b['Twitter/X'], 'View')}</td>
+          <td style="min-width:150px;font-size:12px">${txtCell(b.Hours)}</td>
+          <td>${linkCell(b['Google Maps'], 'Open')}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        const dash = `<span class="na">—</span>`;
+        // Plain scraped text → escaped cell, or an em-dash when absent.
+        function txtCell(v) { return isVal(v) ? escapeHtml(v) : dash; }
+
+        // Validated external link (http/https only, no quotes/space) → safe <a>, else —.
+        function linkCell(u, label) {
+            if (!isVal(u)) return dash;
+            const s = String(u).trim();
+            if (!/^https?:\/\/[^\s"'<>]+$/i.test(s)) return dash;
+            return `<a class="contact" href="${escapeHtml(s)}" target="_blank" rel="noopener">${label} ↗</a>`;
+        }
+        // Website is stored as a bare domain (no scheme) → prefix https:// and show the domain.
+        function websiteCell(u) {
+            if (!isVal(u)) return dash;
+            const dom = String(u).replace(/^https?:\/\//i, '').trim();
+            if (!/^[^\s"'<>\/]+\.[^\s"'<>]+/.test(dom)) return dash;
+            const safe = escapeHtml(dom);
+            return `<a class="contact" href="https://${safe}" target="_blank" rel="noopener">${safe.split('/')[0]}</a>`;
+        }
+
+        // Validated, escaped mailto link (can't break out of href or cell)
+        function emailCell(v) {
+            if (!isVal(v)) return `<span class="na">—</span>`;
+            const email = String(v).trim();
+            if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(email)) return `<span class="na">—</span>`;
+            const safe = escapeHtml(email);
+            return `<a class="contact" href="mailto:${safe}">${ICONS.mail}<span>${safe}</span></a>`;
+        }
+
+        function initials(name) {
+            const p = (name || '?').trim().split(/\s+/);
+            return (((p[0] || '')[0] || '') + ((p[1] || '')[0] || '')).toUpperCase() || '?';
+        }
+        function avatarColor(name) {
+            const c = [['#ede9fe', '#6d28d9'], ['#dcfce7', '#16a34a'], ['#dbeafe', '#2563eb'],
+            ['#fef3c7', '#d97706'], ['#fee2e2', '#dc2626'], ['#e0f2fe', '#0284c7']];
+            let h = 0; for (const ch of (name || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+            return c[h % c.length];
+        }
+
+        // ── Pagination ─────────────────────────────────────────
+        function renderPager(totalPages) {
+            const start = (currentPage - 1) * rowsPerPage;
+            const end = Math.min(start + rowsPerPage, filteredIdx.length);
+            $('showing').textContent = filteredIdx.length
+                ? `Showing ${start + 1}–${end} of ${filteredIdx.length} results` : 'No results';
+
+            const pager = $('pager'); pager.innerHTML = '';
+            const mk = (label, page, { active = false, disabled = false, ell = false, html = false } = {}) => {
+                if (ell) { const s = document.createElement('span'); s.className = 'ellipsis'; s.textContent = '…'; pager.appendChild(s); return; }
+                const btn = document.createElement('button');
+                if (html) btn.innerHTML = label; else btn.textContent = label;
+                if (active) btn.className = 'active';
+                if (disabled) btn.disabled = true;
+                else btn.onclick = () => gotoPage(page);
+                pager.appendChild(btn);
+            };
+            mk(ICONS.chevronLeft, currentPage - 1, { disabled: currentPage <= 1, html: true });
+            pageList(currentPage, totalPages).forEach(p =>
+                p === '…' ? mk(null, null, { ell: true }) : mk(p, p, { active: p === currentPage }));
+            mk(ICONS.chevronRight, currentPage + 1, { disabled: currentPage >= totalPages, html: true });
+        }
+        function pageList(cur, total) {
+            if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+            const s = new Set([1, 2, total - 1, total, cur - 1, cur, cur + 1]);
+            const arr = [...s].filter(n => n >= 1 && n <= total).sort((a, b) => a - b);
+            const out = []; let prev = 0;
+            for (const n of arr) { if (n - prev > 1) out.push('…'); out.push(n); prev = n; }
+            return out;
+        }
+        function gotoPage(p) { currentPage = p; refresh(); window.scrollTo({ top: document.querySelector('.results-card').offsetTop - 20, behavior: 'smooth' }); }
+        function changeRows(sel) { rowsPerPage = parseInt(sel.value, 10) || 10; currentPage = 1; refresh(); }
+
+        // ── Selection ──────────────────────────────────────────
+        function toggleRow(idx, cb) { cb.checked ? selected.add(idx) : selected.delete(idx); updateSelectionUI(); }
+        function toggleAll(cb) {
+            const start = (currentPage - 1) * rowsPerPage;
+            filteredIdx.slice(start, start + rowsPerPage).forEach(idx => cb.checked ? selected.add(idx) : selected.delete(idx));
+            refresh();
+        }
+        function updateSelectionUI() {
+            $('save-btn').disabled = selected.size === 0;
+            $('save-label').textContent = selected.size ? `Save Selected (${selected.size})` : 'Save Selected';
+            const start = (currentPage - 1) * rowsPerPage;
+            const pageIdx = filteredIdx.slice(start, start + rowsPerPage);
+            const all = pageIdx.length > 0 && pageIdx.every(i => selected.has(i));
+            const cbAll = $('cb-all'); if (cbAll) cbAll.checked = all;
+        }
+
+        // ── CSV export ─────────────────────────────────────────
+        function toCSV(rows) {
+            if (!rows.length) return;
+            const keys = Object.keys(rows[0]);
+            const cell = v => {
+                let s = (v == null ? '' : String(v));
+                if (/^[=+\-@]/.test(s)) s = "'" + s;          // neutralize CSV formula injection
+                return '"' + s.replace(/"/g, '""') + '"';
+            };
+            const csv = [keys, ...rows.map(b => keys.map(k => cell(b[k])))].map(r => r.join(',')).join('\n');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+            a.download = `leadspot_${Date.now()}.csv`;
+            a.click();
+        }
+        function exportCSV() { toCSV(filteredIdx.map(i => allData[i])); }      // all filtered rows
+        function exportSelected() { toCSV([...selected].sort((a, b) => a - b).map(i => allData[i])); }
+
+        function showError(msg) { const el = $('error-box'); el.style.display = 'block'; el.textContent = '⚠ ' + msg; }
+
+        // Show the empty prompt on first load
+        $('empty').style.display = 'flex';
+    </script>
+</body>
+
+</html>
